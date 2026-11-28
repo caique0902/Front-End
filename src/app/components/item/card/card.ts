@@ -9,6 +9,7 @@ import { ItemReciclavel } from '../../../services/residuo';
       <div class="info">
         <strong>{{ item().quantidade }}x {{ item().nome }}</strong>
         <span>{{ item().categoria }} • {{ (item().quantidade * item().pesoKg).toFixed(2) }} kg no total</span>
+        <small>👤 {{ item().pessoa }} ({{ item().setor }}) • 🕒 {{ item().dataRegistro }}</small>
       </div>
       <div class="botoes">
         <button type="button" (click)="aoConcluir.emit(item().id)">
@@ -22,8 +23,9 @@ import { ItemReciclavel } from '../../../services/residuo';
   `,
   styles: [`
     .card { display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 8px; background: #fff; }
-    .concluido { background: #e8f5e9; border-color: #4caf50; text-decoration: line-through; opacity: 0.8; }
-    .info { display: flex; flex-direction: column; }
+    .concluido { background: #e8f5e9; border-color: #4caf50; opacity: 0.9; }
+    .info { display: flex; flex-direction: column; gap: 3px; }
+    small { color: #555; font-size: 0.82rem; }
     .botoes { display: flex; gap: 8px; }
     button { cursor: pointer; padding: 6px 12px; border-radius: 4px; border: none; background: #2e7d32; color: white; }
     .btn-excluir { background: #c62828; }

@@ -1,11 +1,20 @@
 import { Injectable } from '@angular/core';
 
+export interface Pessoa {
+  id: number;
+  nome: string;
+  setor: string;
+}
+
 export interface ItemReciclavel {
   id: number;
+  pessoa: string;
+  setor: string;
   nome: string;
   categoria: string;
   quantidade: number;
   pesoKg: number;
+  dataRegistro: string;
   concluido: boolean;
 }
 
@@ -13,42 +22,76 @@ export interface ItemReciclavel {
   providedIn: 'root'
 })
 export class ResiduoService {
-  private readonly CHAVE_STORAGE = 'recicle_dados';
+  private readonly CHAVE_ITENS = 'recicle_dados';
+  private readonly CHAVE_PESSOAS = 'recicle_pessoas';
+
   private listaItens: ItemReciclavel[] = [];
+  private listaPessoas: Pessoa[] = [];
 
   constructor() {
-    // Quando o aplicativo abre pela primeira vez ou a página é atualizada,
-    // chamamos esse método para recuperar os itens que já estavam guardados antes.
+    // Etapa 1 da persistência: carrega pessoas e histórico de descartes ao abrir o app
     this.carregarDoNavegador();
   }
 
   private carregarDoNavegador(): void {
-    // Buscamos no localStorage do navegador o texto guardado na nossa chave
-    const textoSalvo = localStorage.getItem(this.CHAVE_STORAGE);
-    // Se tiver algum dado salvo, transformamos de volta de texto (JSON) para lista
-    if (textoSalvo) {
-      this.listaItens = JSON.parse(textoSalvo);
+    const itensSalvos = localStorage.getItem(this.CHAVE_ITENS);
+    if (itensSalvos) {
+      this.listaItens = JSON.parse(itensSalvos);
+    }
+
+    const pessoasSalvas = localStorage.getItem(this.CHAVE_PESSOAS);
+    if (pessoasSalvas) {
+      this.listaPessoas = JSON.parse(pessoasSalvas);
     }
   }
 
   private salvarNoNavegador(): void {
-  // Como o localStorage só aceita texto, convertemos o array de itens para JSON
-    const textoParaSalvar = JSON.stringify(this.listaItens);
-  // Como o localStorage só aceita texto, convertemos o array de itens para JSON
-    localStorage.setItem(this.CHAVE_STORAGE, textoParaSalvar);
+    // Etapa 2 da persistência: converte as listas em JSON e salva no localStorage
+    localStorage.setItem(this.CHAVE_ITENS, JSON.stringify(this.listaItens));
+    localStorage.setItem(this.CHAVE_PESSOAS, JSON.stringify(this.listaPessoas));
+  }
+
+  getPessoas(): Pessoa[] {
+    return this.listaPessoas;
+  }
+
+  cadastrarPessoa(nome: string, setor: string): Pessoa {
+    const novaPessoa: Pessoa = {
+      id: Date.now(),
+      nome: nome.trim(),
+      setor: setor.trim() || 'Geral'
+    };
+    this.listaPessoas.push(novaPessoa);
+    this.salvarNoNavegador();
+    return novaPessoa;
   }
 
   getItens(): ItemReciclavel[] {
     return this.listaItens;
   }
 
-  adicionar(nome: string, categoria: string, quantidade: number, pesoKg: number): void {
+  getHistorico(): ItemReciclavel[] {
+    return this.listaItens.filter(item => item.concluido);
+  }
+
+  adicionar(pessoa: string, setor: string, nome: string, categoria: string, quantidade: number, pesoKg: number): void {
+    const agora = new Date().toLocaleString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
     const novoItem: ItemReciclavel = {
       id: Date.now(),
+      pessoa,
+      setor,
       nome,
       categoria,
       quantidade,
       pesoKg,
+      dataRegistro: agora,
       concluido: false
     };
     this.listaItens.push(novoItem);
