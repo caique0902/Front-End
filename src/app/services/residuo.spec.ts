@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { Residuo } from './residuo';
+import { ResiduoService } from './residuo';
 
-describe('Residuo', () => {
-  let service: Residuo;
+describe('ResiduoService', () => {
+  let service: ResiduoService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(Residuo);
+    service = TestBed.inject(ResiduoService);
   });
 
   it('should be created', () => {
